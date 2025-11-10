@@ -1,0 +1,23 @@
+{
+"name": "النسب النبوي الشريف الكامل",
+"short_name": "النسب النبوي",
+"description": "مرجع شامل للنسب النبوي الشريف يعمل دون اتصال بالإنترنت.",
+"start_url": "/index.html",
+"display": "standalone",
+"background_color": "#FAF6F0",
+"theme_color": "#795548",
+"lang": "ar-SA",
+"dir": "rtl",
+"icons": [
+{
+"src": "https://www.google.com/search?q=https://placehold.co/192x192/795548/ffffff%3Ftext%3DNP",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": "https://www.google.com/search?q=https://placehold.co/512x512/795548/ffffff%3Ftext%3DNP",
+"sizes": "512x512",
+"type": "image/png"
+}
+]
+}

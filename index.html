@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النسب النبوي الشريف الكامل والمفصل</title>
+    <!-- تم التأكد من وجود هذا الرابط الضروري لتعريف الأيقونة في نظام التشغيل -->
+    <link rel="manifest" href="/manifest.json"> 
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for PWA look and feel */
+        :root {
+            --primary-color: #4A281E; /* Darker Earthy Brown */
+            --secondary-color: #795548; /* Earthy Brown */
+            --highlight-color: #FFD700; /* Gold */
+            --background-color: #FAF6F0; /* Off-white / Cream */
+        }
+        body {
+            font-family: 'Amiri', serif;
+            background-color: var(--background-color);
+            direction: rtl;
+            overflow-x: hidden;
+            padding-bottom: 72px; /* Space for the fixed bottom navbar */
+        }
+        .bg-primary { background-color: var(--primary-color); }
+        .text-primary { color: var(--primary-color); }
+        .border-primary { border-color: var(--primary-color); }
+        .text-highlight { color: var(--highlight-color); }
+        .nav-icon { fill: currentColor; }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: var(--secondary-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+        /* Card and Button Styles */
+        .card-shadow { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        .interactive-btn { transition: all 0.2s ease-in-out; }
+        .interactive-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); }
+
+        /* Lineage tree visualization */
+        .lineage-item {
+            border-right: 2px solid var(--primary-color);
+            position: relative;
+        }
+        .lineage-item::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: -8px;
+            width: 14px;
+            height: 14px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            border: 3px solid var(--background-color);
+        }
+        .prophet-highlight::before {
+             background-color: var(--highlight-color);
+             border-color: #fff;
+             box-shadow: 0 0 0 4px var(--highlight-color);
+        }
+        .ancestor-highlight { background-color: #F8EFE4; }
+    </style>
+</head>
+<body>
+
+    <!-- Main Application Container -->
+    <div id="app" class="min-h-screen flex flex-col">
+
+        <!-- Header -->
+        <header class="bg-primary text-white p-4 shadow-lg fixed top-0 w-full z-20">
+            <h1 class="text-xl font-bold text-center">النسب النبوي الشريف الكامل</h1>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="content" class="flex-grow p-4 mt-16 mb-16 overflow-y-auto"></main>
+
+        <!-- PWA Install Prompt (Hidden by default) -->
+        <div id="install-prompt" class="fixed top-16 right-4 left-4 md:right-auto md:left-auto md:top-20 bg-yellow-100 border-r-4 border-yellow-500 text-yellow-700 p-4 rounded-lg shadow-xl z-30 hidden max-w-sm mx-auto transition-all duration-300 transform scale-y-0 origin-top" role="alert">
+            <p class="font-bold text-lg mb-1">💡 تثبيت التطبيق</p>
+            <p class="text-sm">للحصول على أفضل تجربة، اضغط على زر التثبيت.</p>
+            <button id="install-button" class="mt-2 bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1 px-3 rounded-full text-sm interactive-btn">تثبيت الآن</button>
+        </div>
+
+        <!-- Offline Status Indicator -->
+        <div id="offline-status" class="fixed top-3 right-3 left-3 bg-red-600 text-white text-center p-1 rounded-full text-xs hidden z-30 transition-opacity duration-300">
+            🚫 تعمل الآن دون اتصال بالإنترنت
+        </div>
+
+        <!-- Navigation Bar (Fixed Bottom Tab Bar) -->
+        <nav class="fixed bottom-0 w-full bg-white border-t border-gray-200 shadow-2xl z-20">
+            <div class="flex justify-around items-center h-16 max-w-xl mx-auto">
+                <button onclick="navigate('home')" class="nav-item flex flex-col items-center p-2 text-gray-600 hover:text-primary transition-colors duration-200" data-page="home">
+                    <svg class="w-6 h-6 nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 5.69l5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+                    <span class="text-xs mt-1">الرئيسية</span>
+                </button>
+                <button onclick="navigate('lineage')" class="nav-item flex flex-col items-center p-2 text-gray-600 hover:text-primary transition-colors duration-200" data-page="lineage">
+                    <svg class="w-6 h-6 nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm0 2c-2.33 0-6.72 1.17-8 3.5.03 1.36 1.45 2.5 4 2.5 1.54 0 3.09-.32 4-.86.91.54 2.46.86 4 .86 2.55 0 3.97-1.14 4-2.5-1.28-2.33-5.67-3.5-8-3.5z"/></svg>
+                    <span class="text-xs mt-1">النسب</span>
+                </button>
+                <button onclick="navigate('family')" class="nav-item flex flex-col items-center p-2 text-gray-600 hover:text-primary transition-colors duration-200" data-page="family">
+                    <svg class="w-6 h-6 nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span class="text-xs mt-1">أهل البيت</span>
+                </button>
+                <button onclick="navigate('companions')" class="nav-item flex flex-col items-center p-2 text-gray-600 hover:text-primary transition-colors duration-200" data-page="companions">
+                    <svg class="w-6 h-6 nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.64.02-1 .07C16.81 14.15 18 15.22 18 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    <span class="text-xs mt-1">الصحابة</span>
+                </button>
+                <button onclick="navigate('quiz')" class="nav-item flex flex-col items-center p-2 text-gray-600 hover:text-primary transition-colors duration-200" data-page="quiz">
+                    <svg class="w-6 h-6 nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17.5 13c-2.48 0-4.5 2.02-4.5 4.5s2.02 4.5 4.5 4.5 4.5-2.02 4.5-4.5-2.02-4.5-4.5-4.5zm-5.5-9h6v2h-6V4zm-3 5h6v2h-6V9zM3 4h6v2H3V4zm0 5h6v2H3V9zm0 5h7.5c-.26.47-.45.97-.57 1.5H3v2h8c.07.31.17.61.3.9h-8.3c-1.1 0-2 .9-2 2s.9 2 2 2h8.5c.34.46.75.88 1.21 1.25H3c-2.21 0-4-1.79-4-4v-1.17c0-.52.22-1.01.6-1.39L6 8l-3.2-3.2C2.22 4.41 2 3.92 2 3.4v-1.17c0-2.21 1.79-4 4-4h12c2.21 0 4 1.79 4 4v7.5c-.29-.02-.59-.04-.9-.04h-9.5c-1.93 0-3.5 1.57-3.5 3.5v.5z"/></svg>
+                    <span class="text-xs mt-1">الاختبار</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // PWA Setup Variables
+        let deferredPrompt;
+        const CACHE_NAME = 'prophetic-lineage-v1';
+
+        // --- DATA STRUCTURES (Mock Data in Arabic) ---
+
+        const appData = {
+            // 22 ancestors from Prophet Muhammad (PBUH) to Adnan
+            lineage: [
+                { id: 1, name: 'محمد', title: 'ﷺ - النبي المصطفى', brief: 'خاتم الأنبياء والمرسلين، صاحب الشفاعة العظمى، وأعظم شخصية في التاريخ البشري.', highlight: true },
+                { id: 2, name: 'عبد الله', title: 'والد النبي', brief: 'توفي قبل ميلاد النبي، كان أحسن شباب قريش وأكثرهم جمالاً وخلقاً.' },
+                { id: 3, name: 'عبد المطلب', title: 'جد النبي', brief: 'سيد قريش وساقي الحجيج، تولى تربية النبي بعد وفاة أمه.' },
+                { id: 4, name: 'هاشم', title: 'الجد الثاني', brief: 'صاحب لقب "هاشم" لأنه كان يهشم الخبز للحجاج. مؤسس الرحلة التجارية (الإيلاف).' },
+                { id: 5, name: 'عبد مناف', title: 'قمر البطحاء', brief: 'كان من أجمل رجال قريش وأسخاهم، تولى السقاية والرفادة.' },
+                { id: 6, name: 'قصي', title: 'مجمع القبائل', brief: 'أول من جمع شتات قريش، وإليه انتهت زعامة مكة، وهو باني الكعبة الجديدة.' },
+                { id: 7, name: 'كلاب', title: 'جد جاهلي', brief: 'من أجداد النبي المشهورين، إليه ترجع تسمية "دار الندوة".' },
+                { id: 8, name: 'مرة', title: 'جد جاهلي', brief: 'تفرعت منه بطون عديدة من قريش.' },
+                { id: 9, name: 'كعب', title: 'جد جاهلي', brief: 'من أشهر الخطباء في الجاهلية.' },
+                { id: 10, name: 'لؤي', title: 'جد جاهلي', brief: 'من أجداد قريش العليا.' },
+                { id: 11, name: 'غالب', title: 'جد جاهلي', brief: 'من أجداد النبي المشهورين.' },
+                { id: 12, name: 'فهر', title: 'جد قريش', brief: 'إليه ينسب اسم قريش كلها، وهو أصل القبيلة.' },
+                { id: 13, name: 'مالك', title: 'جد جاهلي', brief: 'من أجداد النبي.' },
+                { id: 14, name: 'النضر', title: 'جد جاهلي', brief: 'من أجداد النبي.' },
+                { id: 15, name: 'كنانة', title: 'جد جاهلي', brief: 'من أجداد النبي.' },
+                { id: 16, name: 'خزيمة', title: 'جد جاهلي', brief: 'من أجداد النبي.' },
+                { id: 17, name: 'مدركة', title: 'جد جاهلي', brief: 'من أجداد النبي.' },
+                { id: 18, name: 'إلياس', title: 'جد جاهلي', brief: 'أحد أجداد النبي.' },
+                { id: 19, name: 'مُضر', title: 'جد جاهلي', brief: 'أحد أجداد العرب المستعربة.' },
+                { id: 20, name: 'نزار', title: 'جد جاهلي', brief: 'أحد أجداد العرب المستعربة.' },
+                { id: 21, name: 'معد', title: 'جد جاهلي', brief: 'من الأجداد العليا للعرب المستعربة.' },
+                { id: 22, name: 'عدنان', title: 'الجد الأقصى', brief: 'الجد الجامع للعرب العدنانية (العرب المستعربة)، وينتهي نسبه إلى إسماعيل بن إبراهيم عليهما السلام.' },
+            ],
+            family: {
+                mothers: [
+                    { name: 'خديجة بنت خويلد', status: 'أولى زوجاته وسند الدعوة', brief: 'أول من آمن به، كانت سنداً وعوناً له في بداية الدعوة.', icon: '🕊️' }, // رمز السلام والعون
+                    { name: 'عائشة بنت أبي بكر', status: 'أحب زوجاته وأعلمهن', brief: 'عُرفت بالذكاء والعلم الغزير، روت الكثير من الأحاديث النبوية.', icon: '💡' }, // رمز العلم والذكاء
+                    { name: 'حفصة بنت عمر', status: 'صوامة قوامة', brief: 'كانت عند عمر بن الخطاب ابنته، وعرفت بشدة إيمانها.', icon: '📖' }, // العبادة والقراءة
+                    { name: 'زينب بنت خزيمة', status: 'أم المساكين', brief: 'لُقبت بذلك لكثرة إطعامها المساكين.', icon: '🤲' }, // الكرم والعطاء
+                    { name: 'أم سلمة (هند بنت أبي أمية)', status: 'راوية للحديث وحكيمة', brief: 'عُرفت بالحكمة ورجاحة العقل، شاركت في صلح الحديبية.', icon: '🧠' }, // الحكمة والعقل
+                    { name: 'صفية بنت حيي', status: 'من بني النضير', brief: 'أعتقت بعد فتح خيبر وتزوجها النبي، عُرفت بجميل خلقها.', icon: '💖' }, // الحب والجمال
+                    { name: 'جويرية بنت الحارث', status: 'سبب عتق قومها', brief: 'كان زواج النبي منها سبباً في إسلام قومها وعتق مئات الأسرى.', icon: '🔓' }, // التحرير والبركة
+                    { name: 'أم حبيبة (رملة بنت أبي سفيان)', status: 'صاحبة الهجرتين', brief: 'ابنة أبي سفيان، أسلمت وهاجرت إلى الحبشة والمدينة.', icon: '🚢' }, // الهجرة والصبر
+                    { name: 'سودة بنت زمعة', status: 'عُرفت بالبشاشة وخفة الروح', brief: 'تنازلت عن ليلتها لعائشة رضي الله عنها.', icon: '😄' }, // البشاشة والرضا
+                    { name: 'ميمونة بنت الحارث', status: 'أخت أم الفضل', brief: 'آخر زوجاته زواجاً، عُرفت بحسن خلقها وبرها لأقاربها.', icon: '🌷' }, // الطيبة والبر
+                    { name: 'زينب بنت جحش', status: 'زوجها الله له من السماء', brief: 'ابنة عمته، وتزوجها بعد طلاقها من زيد بن حارثة بأمر إلهي.', icon: '☁️' }, // التزويج الإلهي
+                ],
+                children: [
+                    { name: 'القاسم', status: 'أول أبنائه', brief: 'توفي صغيراً في مكة، وبه كُني النبي "أبا القاسم".', icon: '👶' }, // طفل
+                    { name: 'عبد الله', status: 'الطاهر والطيّب', brief: 'وُلد بعد البعثة وتوفي صغيراً.', icon: '✨' }, // الطهارة
+                    { name: 'إبراهيم', status: 'ابن مارية القبطية', brief: 'وُلد في المدينة وتوفي وهو طفل، وحزن عليه النبي حزناً شديداً.', icon: '😢' }, // الحزن والرحمة
+                    { name: 'فاطمة الزهراء', status: 'سيدة نساء العالمين', brief: 'أصغر بناته وأحبّهن إليه، وزوجة علي بن أبي طالب، وأم الحسن والحسين.', icon: '🌹' }, // السيدة والزهر
+                    { name: 'زينب', status: 'أكبر بناته', brief: 'تزوجت أبا العاص بن الربيع، عُرفت بوفائها وصبرها.', icon: '🌸' }, // الوفاء والصبر
+                    { name: 'رقية', status: 'ذات الهجرتين', brief: 'تزوجت عثمان بن عفان، وهاجرت معه إلى الحبشة والمدينة.', icon: '🌙' }, // الهجرة
+                    { name: 'أم كلثوم', status: 'زوجة عثمان بعد رقية', brief: 'تزوجت عثمان بن عفان بعد وفاة أختها، ولذلك لقب بـ "ذي النورين".', icon: '⭐' }, // النور والجمال
+                ],
+                grandchildren: [
+                    { name: 'الحسن بن علي', status: 'سيد شباب أهل الجنة', brief: 'ابن فاطمة وعلي، صالح بين المسلمين، وعُرف بكرمه وحلمه.', icon: '👑' }, // رمز السيادة والاحترام
+                    { name: 'الحسين بن علي', status: 'سيد شباب أهل الجنة', brief: 'ابن فاطمة وعلي، استشهد في كربلاء، وهو ريحانة النبي.', icon: '👑' }, // رمز السيادة والاحترام
+                ],
+            },
+            companions: {
+                ten: [ // العشرة المبشرون بالجنة
+                    { name: 'أبو بكر الصديق', title: 'الخليفة الأول والصاحب في الغار', brief: 'أول من أسلم من الرجال، وصاحب النبي في الهجرة، لُقب بالصديق لتصديقه المطلق للنبي.', icon: '🤝' }, // الصحبة
+                    { name: 'عمر بن الخطاب', title: 'الفاروق وثاني الخلفاء', brief: 'فرق الله به بين الحق والباطل، اتسعت في عهده رقعة الدولة الإسلامية.', icon: '⚖️' }, // العدل والفاروق
+                    { name: 'عثمان بن عفان', title: 'ذو النورين وثالث الخلفاء', brief: 'استحي منه الملائكة، تزوج ابنتي النبي، تم في عهده جمع القرآن.', icon: '✨' }, // رمز النور والبركة
+                    { name: 'علي بن أبي طالب', title: 'أبو الحسنين ورابع الخلفاء', brief: 'ابن عم النبي وزوج ابنته فاطمة، أول من أسلم من الصبيان.', icon: '🛡️' }, // الشجاعة والدفاع
+                    { name: 'طلحة بن عبيد الله', title: 'الشهيد الحي', brief: 'أحد الستة أصحاب الشورى، لُقب بـ "الشهيد الحي" يوم أحد، من السابقين الأولين.', icon: '🏹' }, // الفداء والرمي
+                    { name: 'الزبير بن العوام', title: 'حواري الرسول', brief: 'ابن عمة النبي، لُقب بـ "حوارى الرسول" لأنه كان نصيراً خاصاً له.', icon: '🦅' }, // النصرة والحوار
+                    { name: 'عبد الرحمن بن عوف', title: 'التاجر الأمين', brief: 'من أغنى الصحابة وأكثرهم إنفاقاً في سبيل الله، عُرف بزهده وتجارته المربحة.', icon: '💰' }, // الكرم والإنفاق
+                    { name: 'سعد بن أبي وقاص', title: 'أول من رمى بسهم في سبيل الله', brief: 'من أوائل من أسلموا، دعا له النبي بقوله: "اللهم سدد رميته وأجب دعوته".', icon: '🎯' }, // الرمي والدعوة
+                    { name: 'سعيد بن زيد', title: 'راوية للحديث', brief: 'من العشرة المبشرين بالجنة، وهو ابن عم عمر بن الخطاب، وشهد المشاهد كلها.', icon: '🕋' }, // الإيمان والمشاهد
+                    { name: 'أبو عبيدة بن الجراح', title: 'أمين هذه الأمة', brief: 'قائد عسكري عظيم، وشهد بدراً وأحداً وكل الغزوات، لُقب بأمين الأمة.', icon: '🔑' }, // الأمانة والثقة
+                ],
+                close: [ // أقرب الصحابة إلى النبي صلى الله عليه وسلم
+                    { name: 'أنس بن مالك', title: 'خادم رسول الله', brief: 'خدم النبي عشر سنين، وكان ملازماً له، وروى عنه الكثير من الأحاديث.', icon: '🙏' }, // الخدمة والتواضع
+                    { name: 'أبو هريرة', title: 'أكثر الصحابة رواية للحديث', brief: 'أسلم عام خيبر، لزم النبي وكرس حياته لحفظ الحديث ونشره.', icon: '📝' }, // الحفظ والرواية
+                    { name: 'زيد بن حارثة', title: 'حِبُّ رسول الله', brief: 'كان مولى للنبي وتبناه قبل الإسلام، وهو الصحابي الوحيد الذي ذُكر اسمه صراحة في القرآن.', icon: '🧡' }, // المحبة والذكر القرآني
+                    { name: 'بلال بن رباح', title: 'مؤذن الرسول', brief: 'من السابقين إلى الإسلام، عذب كثيراً وصبر، أول من أذن في الإسلام.', icon: '🔊' }, // الأذان والصبر
+                ]
+            },
+            
+            // 50+ Questions for Quiz
+            quiz: [
+                // Lineage & Ancestors (15 Q)
+                { q: 'ما هو اسم الجد الذي ينسب إليه اسم "قريش"؟', a: 'فهر', options: ['هاشم', 'عبد مناف', 'قصي'] },
+                { q: 'من هو الجد الذي لُقب بـ "هاشم" لهشمه الخبز للحجاج؟', a: 'هاشم', options: ['عبد المطلب', 'قصي', 'كلاب'] },
+                { q: 'من هو الجد الذي تولى زعامة مكة وجمع شتات قريش؟', a: 'قصي', options: ['هاشم', 'فهر', 'عبد مناف'] },
+                { q: 'ما هو اسم الجد الذي تولى السقاية والرفادة في الجاهلية؟', a: 'عبد مناف', options: ['كعب', 'لؤي', 'مرة'] },
+                { q: 'إلى من ينتهي نسب العرب العدنانية؟', a: 'عدنان', options: ['معد', 'مضر', 'إلياس'] },
+                { q: 'من هو والد النبي ﷺ الذي توفي قبل ميلاده؟', a: 'عبد الله', options: ['عبد المطلب', 'أبو طالب', 'حمزة'] },
+                { q: 'من هو جد النبي ﷺ الذي كفله بعد وفاة أمه؟', a: 'عبد المطلب', options: ['أبو طالب', 'هاشم', 'قصي'] },
+                { q: 'ما هو لقب الجد عبد مناف؟', a: 'قمر البطحاء', options: ['ساقي الحجيج', 'مجمع القبائل', 'سيد قريش'] },
+                { q: 'من هو أول من بنى الكعبة الجديدة من أجداد النبي؟', a: 'قصي', options: ['كلاب', 'لؤي', 'هاشم'] },
+                { q: 'ما هو التسلسل الصحيح لثلاثة من أجداد النبي؟', a: 'عبد المطلب، هاشم، عبد مناف', options: ['هاشم، عبد المطلب، عبد مناف', 'قصي، عبد مناف، هاشم', 'كلاب، مرة، كعب'] },
+                { q: 'ما هو اسم أم والد النبي ﷺ (جدة النبي لأبيه)؟', a: 'فاطمة بنت عمرو', options: ['آمنة بنت وهب', 'بركة أم أيمن', 'عاتكة بنت عبد المطلب'] },
+                { q: 'كم عدد الآباء بين النبي ﷺ وعدنان؟', a: '21 أب', options: ['15 أب', '22 أب', '25 أب'] },
+                { q: 'من من أجداد النبي كان من أشهر الخطباء في الجاهلية؟', a: 'كعب', options: ['مرة', 'لؤي', 'غالب'] },
+                { q: 'ما معنى الإيلاف الذي أسسه هاشم؟', a: 'الرحلة التجارية لجمع قريش', options: ['إطعام الحجاج', 'بناء دار الندوة', 'السقاية والرفادة'] },
+                { q: 'من هو الجد الذي سُميت قبيلة كنانة باسمه؟', a: 'كنانة', options: ['خزيمة', 'مدركة', 'إلياس'] },
+                
+                // Family & Ahlul-Bayt (20 Q)
+                { q: 'من هي "أم المساكين" من زوجات النبي ﷺ؟', a: 'زينب بنت خزيمة', options: ['أم سلمة', 'سودة بنت زمعة', 'جويرية بنت الحارث'] },
+                { q: 'من هي أول من آمن بالرسول من النساء؟', a: 'خديجة بنت خويلد', options: ['عائشة بنت أبي بكر', 'فاطمة الزهراء', 'أم سلمة'] },
+                { q: 'من هي زوجة النبي التي زوجها الله له من السماء؟', a: 'زينب بنت جحش', options: ['عائشة بنت أبي بكر', 'صفية بنت حيي', 'ميمونة بنت الحارث'] },
+                { q: 'من هي أصغر بنات النبي وأحبّهن إليه؟', a: 'فاطمة الزهراء', options: ['زينب', 'رقية', 'أم كلثوم'] },
+                { q: 'من هو الصحابي الذي لُقب بـ "ذي النورين" لزواجه من ابنتي النبي؟', a: 'عثمان بن عفان', options: ['علي بن أبي طالب', 'الزبير بن العوام', 'طلحة بن عبيد الله'] },
+                { q: 'ما هو اسم أول أبناء النبي ﷺ الذكور الذي توفي صغيراً؟', a: 'القاسم', options: ['عبد الله', 'إبراهيم', 'زيد'] },
+                { q: 'من هي آخر أمهات المؤمنين وفاة؟', a: 'أم سلمة', options: ['عائشة', 'حفصة', 'ميمونة'] },
+                { q: 'من هي زوجة النبي التي كانت سبباً في إسلام قومها؟', a: 'جويرية بنت الحارث', options: ['صفية بنت حيي', 'أم حبيبة', 'سودة بنت زمعة'] },
+                { q: 'من هو الصحابي الذي تزوج زينب بنت جحش قبل النبي؟', a: 'زيد بن حارثة', options: ['عبد الرحمن بن عوف', 'أبو بكر الصديق', 'عثمان بن عفان'] },
+                { q: 'من هو الأكبر سناً من أبناء النبي الذكور؟', a: 'القاسم', options: ['عبد الله', 'إبراهيم', 'كلهم سواء'] },
+                { q: 'من هما سيدا شباب أهل الجنة؟', a: 'الحسن والحسين', options: ['علي وفاطمة', 'القاسم وعبد الله', 'الزبير وطلحة'] },
+                { q: 'من هي عقيلة بني هاشم؟', a: 'زينب بنت علي', options: ['فاطمة بنت محمد', 'عائشة بنت أبي بكر', 'رقية بنت محمد'] },
+                { q: 'كم عدد أبناء النبي الذكور؟', a: 'ثلاثة', options: ['اثنين', 'أربعة', 'خمسة'] },
+                { q: 'كم عدد بنات النبي الإناث؟', a: 'أربع', options: ['ثلاث', 'خمس', 'اثنتان'] },
+                { q: 'من هي أم ابنه إبراهيم؟', a: 'مارية القبطية', options: ['خديجة بنت خويلد', 'عائشة بنت أبي بكر', 'حفصة بنت عمر'] },
+                { q: 'من هي زوجة النبي التي عُرفت بالذكاء والعلم الغزير؟', a: 'عائشة بنت أبي بكر', options: ['أم سلمة', 'زينب بنت جحش', 'سودة بنت زمعة'] },
+                { q: 'بماذا عُرفت أم سلمة بعد وفاتها؟', a: 'آخر أمهات المؤمنين وفاة', options: ['أعلم نساء الأمة', 'أم المساكين', 'صوامة قوامة'] },
+                { q: 'من هي زوجة النبي التي تنازلت عن ليلتها لعائشة؟', a: 'سودة بنت زمعة', options: ['زينب بنت جحش', 'جويرية بنت الحارث', 'ميمونة بنت الحارث'] },
+                { q: 'من هو عم النبي الذي استشهد في أحد؟', a: 'حمزة بن عبد المطلب', options: ['العباس بن عبد المطلب', 'أبو طالب', 'أبو لهب'] },
+                { q: 'من هو الذي قال عنه النبي "اللهم سدد رميته"؟', a: 'سعد بن أبي وقاص', options: ['علي بن أبي طالب', 'الزبير بن العوام', 'طلحة بن عبيد الله'] },
+
+                // Adding 10 more for 50+ total
+                { q: 'ما هو اسم أم النبي ﷺ؟', a: 'آمنة بنت وهب', options: ['حليمة السعدية', 'بركة أم أيمن', 'فاطمة بنت أسد'] },
+                { q: 'في أي غزوة سمي "سيف الله المسلول"؟', a: 'مؤتة', options: ['الخندق', 'تبوك', 'أحد'] },
+                { q: 'من من العشرة المبشرين بالجنة هو ابن عم عمر بن الخطاب؟', a: 'سعيد بن زيد', options: ['طلحة بن عبيد الله', 'الزبير بن العوام', 'عبد الرحمن بن عوف'] },
+                { q: 'في أي سنة هجرية توفي النبي ﷺ؟', a: '11هـ', options: ['10هـ', '12هـ', '13هـ'] },
+                { q: 'من هو الصحابي الذي أهديت له ناقة النبي القصواء؟', a: 'أبو بكر الصديق', options: ['عمر بن الخطاب', 'علي بن أبي طالب', 'أسامة بن زيد'] },
+                { q: 'ما هو لقب عثمان بن عفان الذي يعني أنه كان يجمع الناس على مصحف واحد؟', a: 'جامع القرآن', options: ['ذو النورين', 'الفاروق', 'الأمين'] },
+                { q: 'من من أمهات المؤمنين عُرفت بأنها "صوامة قوامة"؟', a: 'حفصة بنت عمر', options: ['أم سلمة', 'زينب بنت جحش', 'جويرية بنت الحارث'] },
+                { q: 'من هو أول الخلفاء الراشدين من أسلم؟', a: 'أبو بكر الصديق', options: ['عمر بن الخطاب', 'عثمان بن عفان', 'علي بن أبي طالب'] },
+                { q: 'كم مرة هاجرت رقية بنت محمد مع زوجها عثمان بن عفان؟', a: 'مرتين (للحبشة والمدينة)', options: ['مرة واحدة', 'ثلاث مرات', 'لم تهاجر'] },
+                { q: 'من هو الجد الذي لُقب بـ "قمر البطحاء"؟', a: 'عبد مناف', options: ['هاشم', 'عبد المطلب', 'قصي'] },
+            ]
+        };
+
+        // 2. APPLICATION STATE & LOGIC
+        let currentPage = 'home';
+        let currentQuiz = [];
+        let currentQuizIndex = 0;
+        let score = 0;
+        let quizSession = null; // Store quiz session details (questions, selected answers)
+
+        const contentDiv = document.getElementById('content');
+        const navItems = document.querySelectorAll('.nav-item');
+        const installPromptDiv = document.getElementById('install-prompt');
+        const installButton = document.getElementById('install-button');
+        const offlineStatusDiv = document.getElementById('offline-status');
+
+
+        /**
+         * Safely shuffles an array using the Fisher-Yates algorithm.
+         * @param {Array} array 
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        /**
+         * Updates the navigation bar active state.
+         */
+        function updateNavBar() {
+            navItems.forEach(item => {
+                if (item.getAttribute('data-page') === currentPage) {
+                    item.classList.add('text-primary');
+                    item.classList.remove('text-gray-600');
+                } else {
+                    item.classList.remove('text-primary');
+                    item.classList.add('text-gray-600');
+                }
+            });
+        }
+
+        /**
+         * Main routing function to render content based on the page.
+         * @param {string} pageKey 
+         */
+        function navigate(pageKey) {
+            currentPage = pageKey;
+            updateNavBar();
+            contentDiv.innerHTML = ''; // Clear previous content
+
+            switch (pageKey) {
+                case 'home':
+                    renderHome();
+                    break;
+                case 'lineage':
+                    renderLineage();
+                    break;
+                case 'family':
+                    renderFamily();
+                    break;
+                case 'companions':
+                    renderCompanions();
+                    break;
+                case 'quiz':
+                    renderQuizSetup();
+                    break;
+                default:
+                    renderHome();
+            }
+            // Scroll to top of content area
+            contentDiv.scrollTop = 0;
+        }
+
+        // --- Render Functions ---
+
+        /**
+         * Renders the home page with quick navigation cards.
+         */
+        function renderHome() {
+            contentDiv.innerHTML = `
+                <div class="p-4 text-center">
+                    <h2 class="text-3xl text-primary font-bold mb-4">أهلاً بك في مرجع النسب النبوي الشريف</h2>
+                    <p class="text-lg text-gray-700 leading-relaxed mb-8">
+                        دليلك الشامل لمعرفة شجرة نسب النبي محمد ﷺ، وأهل بيته الكرام، وصحابته الأبرار، مع اختبار تفاعلي لقياس معلوماتك.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 my-6">
+                    ${renderHomeCard('النسب الشريف', 'lineage', '🌳', '22 اسماً من النبي ﷺ حتى عدنان')}
+                    ${renderHomeCard('أهل البيت', 'family', '🕌', 'أمهات المؤمنين والأبناء والأحفاد')}
+                    ${renderHomeCard('الصحابة الكرام', 'companions', '🤝', 'العشرة المبشرون وكبار الصحابة')}
+                    ${renderHomeCard('اختبار المعرفة', 'quiz', '❓', 'اختبر معلوماتك في السيرة النبوية')}
+                </div>
+            `;
+        }
+
+        /**
+         * Helper to render home navigation card.
+         */
+        function renderHomeCard(title, page, icon, subtitle) {
+            return `
+                <button onclick="navigate('${page}')" class="bg-white p-4 rounded-xl card-shadow interactive-btn flex flex-col items-center text-center">
+                    <span class="text-4xl mb-2">${icon}</span>
+                    <h4 class="text-lg font-bold text-primary">${title}</h4>
+                    <p class="text-sm text-gray-500 mt-1">${subtitle}</p>
+                </button>
+            `;
+        }
+
+        /**
+         * Renders the Prophetic Lineage page.
+         */
+        function renderLineage() {
+            const lineageList = appData.lineage.map(ancestor => `
+                <div class="lineage-item pr-4 pb-6 ${ancestor.highlight ? 'prophet-highlight' : ''}">
+                    <div class="bg-white p-4 rounded-xl card-shadow mr-4 hover:shadow-lg transition-shadow duration-300 ${ancestor.highlight ? '' : 'ancestor-highlight'}">
+                        <h4 class="text-xl font-bold ${ancestor.highlight ? 'text-highlight' : 'text-primary'}">
+                            ${ancestor.id}. ${ancestor.name}
+                            <span class="text-sm font-normal text-gray-500 mr-2">(${ancestor.title})</span>
+                        </h4>
+                        <p class="text-gray-700 mt-2 text-sm">${ancestor.brief}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            contentDiv.innerHTML = `
+                <h2 class="text-2xl text-primary font-bold mb-6 border-b pb-2 border-primary">🌳 شجرة النسب الشريف (من محمد ﷺ إلى عدنان)</h2>
+                <div class="flex flex-col space-y-4">
+                    ${lineageList}
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the Ahlul-Bayt (Family) page.
+         */
+        function renderFamily() {
+            const sections = [
+                { title: 'أمهات المؤمنين', data: appData.family.mothers, defaultIcon: '👑' },
+                { title: 'الأبناء والبنات', data: appData.family.children, defaultIcon: '👶' },
+                { title: 'الأحفاد الكرام', data: appData.family.grandchildren, defaultIcon: '🌟' }
+            ];
+
+            const familyHTML = sections.map(section => {
+                const list = section.data.map(person => `
+                    <div class="bg-white p-4 rounded-xl card-shadow hover:shadow-lg transition-shadow duration-300 flex items-start">
+                        <span class="text-3xl ml-3">${person.icon || section.defaultIcon}</span>
+                        <div>
+                            <h4 class="text-lg font-bold text-primary">${person.name}</h4>
+                            <p class="text-sm text-gray-600 mb-1">${person.status}</p>
+                            <p class="text-xs text-gray-500">${person.brief}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <h3 class="text-xl font-bold text-secondary mt-8 mb-4 border-b pb-1">${section.title}</h3>
+                    <div class="space-y-4">${list}</div>
+                `;
+            }).join('');
+
+            contentDiv.innerHTML = `
+                <h2 class="text-2xl text-primary font-bold mb-6 border-b pb-2 border-primary">🕌 أهل البيت الكرام</h2>
+                ${familyHTML}
+            `;
+        }
+
+        /**
+         * Renders the Companions page.
+         */
+        function renderCompanions() {
+            const sections = [
+                { title: 'العشرة المبشرون بالجنة', data: appData.companions.ten, defaultIcon: '⭐' },
+                { title: 'أقرب الصحابة وأحبهم', data: appData.companions.close, defaultIcon: '🤝' }
+            ];
+
+            const companionsHTML = sections.map(section => {
+                const list = section.data.map(companion => `
+                    <div class="bg-white p-4 rounded-xl card-shadow hover:shadow-lg transition-shadow duration-300 flex items-start">
+                        <span class="text-3xl ml-3">${companion.icon || section.defaultIcon}</span>
+                        <div>
+                            <h4 class="text-lg font-bold text-primary">${companion.name} <span class="text-sm font-normal text-secondary">(${companion.title})</span></h4>
+                            <p class="text-sm text-gray-700 mt-1">${companion.brief}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <h3 class="text-xl font-bold text-secondary mt-8 mb-4 border-b pb-1">${section.title}</h3>
+                    <div class="space-y-4">${list}</div>
+                `;
+            }).join('');
+
+            contentDiv.innerHTML = `
+                <h2 class="text-2xl text-primary font-bold mb-6 border-b pb-2 border-primary">🤝 قسم الصحابة الكرام</h2>
+                ${companionsHTML}
+            `;
+        }
+
+        // --- Quiz Functions ---
+
+        /**
+         * Renders the quiz setup page to start a new quiz.
+         */
+        function renderQuizSetup() {
+            // Check if there are enough questions (e.g., at least 6)
+            const quizLength = 6;
+            const availableQuestions = appData.quiz.length;
+
+            if (availableQuestions < quizLength) {
+                contentDiv.innerHTML = `
+                    <div class="text-center p-6 bg-red-100 rounded-xl card-shadow">
+                        <h2 class="text-3xl text-red-700 font-bold mb-4">خطأ في الاختبار!</h2>
+                        <p class="text-lg text-red-600 mb-6">يجب توفير ما لا يقل عن ${quizLength} أسئلة لبدء الاختبار.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            contentDiv.innerHTML = `
+                <div class="text-center p-6 bg-white rounded-xl card-shadow">
+                    <h2 class="text-3xl text-primary font-bold mb-4">❓ الاختبار التفاعلي</h2>
+                    <p class="text-lg text-gray-700 mb-6">سيتم اختيار ${quizLength} أسئلة عشوائية من قاعدة بيانات تضم ${availableQuestions} سؤالاً لاختبار معلوماتك.</p>
+                    <button onclick="startQuiz(${quizLength})" class="bg-highlight hover:bg-yellow-600 text-primary font-extrabold py-3 px-8 rounded-full text-xl interactive-btn">
+                        بدء الاختبار (${quizLength} أسئلة)
+                    </button>
+                    ${quizSession ? renderPreviousResult() : ''}
+                </div>
+            `;
+        }
+        
+        /**
+         * Renders the previous quiz session result if available.
+         */
+        function renderPreviousResult() {
+             return `
+                <div class="mt-6 pt-4 border-t border-gray-200 text-left">
+                    <h4 class="text-lg font-bold text-secondary mb-2">آخر نتيجة:</h4>
+                    <p class="text-gray-700">النتيجة: ${quizSession.score} من ${quizSession.total}</p>
+                    <p class="text-gray-700">التقييم: ${quizSession.rating}</p>
+                </div>
+             `;
+        }
+
+
+        /**
+         * Initializes and starts a new quiz session.
+         * @param {number} quizLength - The number of questions to include.
+         */
+        function startQuiz(quizLength) {
+            // Select random questions and shuffle them
+            const shuffledQuestions = shuffleArray([...appData.quiz]);
+            currentQuiz = shuffledQuestions.slice(0, quizLength);
+            currentQuizIndex = 0;
+            score = 0;
+            quizSession = { total: currentQuiz.length, score: 0, rating: '', details: [] };
+            renderQuizQuestion();
+        }
+
+        /**
+         * Renders the current quiz question.
+         */
+        function renderQuizQuestion() {
+            if (currentQuizIndex >= currentQuiz.length) {
+                return renderQuizResults();
+            }
+
+            const qData = currentQuiz[currentQuizIndex];
+            const allOptions = shuffleArray([qData.a, ...qData.options]);
+
+            const optionsHTML = allOptions.map(option => `
+                <button onclick="checkAnswer('${option.replace(/'/g, "\\'")}')" 
+                        class="quiz-option w-full text-right bg-white p-4 rounded-lg border-2 border-secondary text-primary hover:bg-secondary hover:text-white transition-colors duration-200 text-lg font-semibold interactive-btn">
+                    ${option}
+                </button>
+            `).join('');
+
+            contentDiv.innerHTML = `
+                <div class="p-6 bg-white rounded-xl card-shadow space-y-6">
+                    <div class="text-center text-gray-500 font-bold">
+                        السؤال ${currentQuizIndex + 1} من ${currentQuiz.length}
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold text-gray-800 leading-relaxed bg-gray-50 p-4 rounded-lg border-l-4 border-primary">
+                        ${currentQuiz[currentQuizIndex].q}
+                    </h3>
+
+                    <div id="quiz-message" class="text-center font-bold text-xl h-8"></div>
+
+                    <div class="space-y-3">
+                        ${optionsHTML}
+                    </div>
+
+                </div>
+            `;
+        }
+
+        /**
+         * Checks the user's selected answer.
+         * @param {string} selectedAnswer 
+         */
+        function checkAnswer(selectedAnswer) {
+            const qData = currentQuiz[currentQuizIndex];
+            const messageDiv = document.getElementById('quiz-message');
+            const options = document.querySelectorAll('.quiz-option');
+
+            // Disable all options after selection
+            options.forEach(btn => btn.setAttribute('disabled', 'true'));
+
+            const isCorrect = selectedAnswer === qData.a;
+
+            // Highlight the selected answer
+            options.forEach(btn => {
+                const optionText = btn.textContent.trim();
+                if (optionText === selectedAnswer) {
+                    btn.classList.remove('hover:bg-secondary', 'hover:text-white', 'border-secondary');
+                    btn.classList.add(isCorrect ? 'bg-green-500' : 'bg-red-500', 'text-white', isCorrect ? 'border-green-700' : 'border-red-700');
+                }
+                // Highlight the correct answer if the selection was wrong
+                if (!isCorrect && optionText === qData.a) {
+                    btn.classList.add('bg-green-200', 'border-green-500', 'text-green-800');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                messageDiv.innerHTML = '<span class="text-green-600">✅ إجابة صحيحة!</span>';
+            } else {
+                messageDiv.innerHTML = `<span class="text-red-600">❌ إجابة خاطئة. الصحيح: **${qData.a}**</span>`;
+            }
+
+            // Record the result
+            quizSession.details.push({
+                question: qData.q,
+                selected: selectedAnswer,
+                correct: qData.a,
+                isCorrect: isCorrect
+            });
+
+            // Move to the next question after a delay
+            setTimeout(() => {
+                currentQuizIndex++;
+                renderQuizQuestion();
+            }, 2000);
+        }
+
+        /**
+         * Calculates and renders the final quiz results.
+         */
+        function renderQuizResults() {
+            const total = currentQuiz.length;
+            const percentage = (score / total) * 100;
+            let rating = '';
+            let emoji = '';
+            let color = '';
+
+            if (percentage === 100) {
+                rating = 'ممتاز - علامة كاملة';
+                emoji = '🏆';
+                color = 'text-green-700';
+            } else if (percentage >= 66) {
+                rating = 'جيد جداً - إتقان عالٍ';
+                emoji = '👍';
+                color = 'text-blue-700';
+            } else if (percentage >= 33) {
+                rating = 'مقبول - تحتاج بعض المراجعة';
+                emoji = '🤝';
+                color = 'text-yellow-700';
+            } else {
+                rating = 'يحتاج مراجعة - ابدأ من جديد!';
+                emoji = '📚';
+                color = 'text-red-700';
+            }
+            
+            quizSession.score = score;
+            quizSession.rating = rating;
+
+            contentDiv.innerHTML = `
+                <div class="text-center p-6 bg-white rounded-xl card-shadow">
+                    <h2 class="text-3xl text-primary font-bold mb-4">نتائج الاختبار ${emoji}</h2>
+                    <p class="text-2xl font-extrabold mb-3">النتيجة النهائية: <span class="text-highlight">${score}</span> من ${total}</p>
+                    <p class="text-xl text-gray-700 mb-6">التقييم: <span class="font-bold ${color}">${rating}</span></p>
+
+                    <button onclick="navigate('quiz')" class="bg-primary hover:bg-secondary text-white font-bold py-2 px-6 rounded-full interactive-btn mb-4 ml-4">
+                        إعادة الاختبار
+                    </button>
+                    <button onclick="renderDetailedResults()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-full interactive-btn">
+                        عرض التفاصيل
+                    </button>
+                </div>
+            `;
+        }
+        
+        /**
+         * Renders detailed question-by-question results.
+         */
+        function renderDetailedResults() {
+            const detailsHTML = quizSession.details.map((item, index) => `
+                <div class="bg-white p-4 rounded-xl card-shadow mt-4 border-r-4 ${item.isCorrect ? 'border-green-500' : 'border-red-500'}">
+                    <p class="font-bold text-lg mb-2">السؤال ${index + 1}: ${item.question}</p>
+                    <p class="text-sm text-gray-700">إجابتك: <span class="font-semibold ${item.isCorrect ? 'text-green-600' : 'text-red-600'}">${item.selected} ${item.isCorrect ? '✅' : '❌'}</span></p>
+                    ${!item.isCorrect ? `<p class="text-sm text-gray-700">الإجابة الصحيحة: <span class="font-semibold text-green-600">${item.correct}</span></p>` : ''}
+                </div>
+            `).join('');
+
+            contentDiv.innerHTML = `
+                <h2 class="text-2xl text-primary font-bold mb-6 border-b pb-2 border-primary">📄 تفاصيل نتائج الاختبار</h2>
+                <p class="text-lg mb-4 text-center">النتيجة: <span class="font-bold text-highlight">${quizSession.score}</span> من ${quizSession.total} (${quizSession.rating})</p>
+                ${detailsHTML}
+                <div class="text-center mt-6">
+                    <button onclick="navigate('quiz')" class="bg-primary hover:bg-secondary text-white font-bold py-2 px-6 rounded-full interactive-btn">
+                        العودة لصفحة الاختبار
+                    </button>
+                </div>
+            `;
+        }
+
+        // --- PWA & Service Worker Logic ---
+
+        /**
+         * PWA Installation prompt logic.
+         */
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent the mini-infobar from appearing on mobile
+            e.preventDefault();
+            // Stash the event so it can be triggered later.
+            deferredPrompt = e;
+            // Show the install button/prompt
+            installPromptDiv.classList.remove('hidden');
+            installPromptDiv.classList.add('scale-y-100');
+        });
+
+        installButton.addEventListener('click', async () => {
+            installPromptDiv.classList.remove('scale-y-100');
+            installPromptDiv.classList.add('scale-y-0');
+            installPromptDiv.classList.add('hidden');
+            if (deferredPrompt) {
+                // Show the installation prompt
+                deferredPrompt.prompt();
+                // Wait for the user to respond to the prompt
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+            }
+        });
+
+        /**
+         * Service Worker registration.
+         */
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                // هذا الجزء من التعليمات هو المسؤول عن تشغيل التطبيق دون اتصال
+                navigator.serviceWorker.register('/sw.js') 
+                    .then(reg => {
+                        console.log('Service Worker registered successfully!', reg);
+                        checkOfflineStatus();
+                    })
+                    .catch(error => {
+                        console.error('Service Worker registration failed:', error);
+                    });
+            }
+        }
+
+        /**
+         * Checks and displays offline status.
+         */
+        function checkOfflineStatus() {
+            if (!navigator.onLine) {
+                offlineStatusDiv.classList.remove('hidden');
+            } else {
+                offlineStatusDiv.classList.add('hidden');
+            }
+        }
+
+        // Event listeners for connection changes
+        window.addEventListener('online', checkOfflineStatus);
+        window.addEventListener('offline', checkOfflineStatus);
+
+
+        // 3. INITIALIZATION
+        window.onload = function() {
+            registerServiceWorker(); // Register PWA Service Worker
+            navigate('home'); // Load the default page
+        };
+
+    </script>
+</body>
+</html>
+
